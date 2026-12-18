@@ -3,42 +3,35 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 
 def yukle(yol: str) -> np.ndarray:
-    """Dosyadan oku, RGB'ye çevir, numpy dizisi döndür."""
     return np.array(Image.open(yol).convert("RGB"))
 
 
 def kaydet(d: np.ndarray, yol: str) -> None:
-    """numpy dizisini dosyaya yaz."""
     Image.fromarray(d.astype(np.uint8)).save(yol)
 
 
 def gri(d: np.ndarray) -> np.ndarray:
-    """Gri tonlama: 0.299·R + 0.587·G + 0.114·B."""
     g = 0.299 * d[:, :, 0] + 0.587 * d[:, :, 1] + 0.114 * d[:, :, 2]
     g = g.astype(np.uint8)
     return np.stack([g, g, g], axis=2)
 
 
 def parlaklik(d: np.ndarray, miktar: int) -> np.ndarray:
-    """Her piksele miktar ekle/çıkar; clip taşmayı önler."""
     sonuc = d.astype(np.int16) + miktar
     return np.clip(sonuc, 0, 255).astype(np.uint8)
 
 
 def negatif(d: np.ndarray) -> np.ndarray:
-    """Her değeri 255'ten çıkar."""
     return (255 - d).astype(np.uint8)
 
 
 def esik(d: np.ndarray, t: int = 128) -> np.ndarray:
-    """Gri yap, t'den büyükse beyaz, değilse siyah."""
     g = gri(d)[:, :, 0]
     bw = np.where(g >= t, 255, 0).astype(np.uint8)
     return np.stack([bw, bw, bw], axis=2)
 
 
 def sepya(d: np.ndarray) -> np.ndarray:
-    """Eski fotoğraf tonu: kanalların ağırlıklı toplamı."""
     r, g, b = d[:, :, 0], d[:, :, 1], d[:, :, 2]
     yr = 0.393 * r + 0.769 * g + 0.189 * b
     yg = 0.349 * r + 0.686 * g + 0.168 * b
@@ -48,36 +41,30 @@ def sepya(d: np.ndarray) -> np.ndarray:
 
 
 def dondur(d: np.ndarray) -> np.ndarray:
-    """90° saat yönünde döndür (değerler aynı, yerler değişir)."""
     return np.rot90(d, k=-1).copy()
 
 
 def aynala(d: np.ndarray) -> np.ndarray:
-    """Yatay aynalama."""
     return np.fliplr(d).copy()
 
 
 def bulanik(d: np.ndarray, yaricap: float = 3) -> np.ndarray:
-    """Gauss bulanıklaştırma."""
     im = Image.fromarray(d).filter(ImageFilter.GaussianBlur(yaricap))
     return np.array(im)
 
 
 def kenar(d: np.ndarray) -> np.ndarray:
-    """Kenar bulma."""
     im = Image.fromarray(d).convert("L").filter(ImageFilter.FIND_EDGES)
     k = np.array(im).astype(np.uint8)
     return np.stack([k, k, k], axis=2)
 
 
 def keskinlestir(d: np.ndarray) -> np.ndarray:
-    """Keskinleştirme (bulanığın tersi)."""
     im = Image.fromarray(d).filter(ImageFilter.SHARPEN)
     return np.array(im)
 
 
 def damga(d: np.ndarray, metin: str = "© Foto Filtre") -> np.ndarray:
-    """Sağ-alt köşeye yarı saydam metin damgası basar."""
     im = Image.fromarray(d.astype(np.uint8)).convert("RGBA")
     h, w = d.shape[0], d.shape[1]
     punto = max(14, w // 16)
