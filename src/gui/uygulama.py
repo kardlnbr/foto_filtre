@@ -66,7 +66,6 @@ class Uygulama:
             tk.Button(satir, text=yazi, command=komut).pack(side="left", padx=2)
 
     def goster(self) -> None:
-        """Güncel numpy dizisini pencerede göster."""
         im = Image.fromarray(self.dizi.astype(np.uint8))
         im.thumbnail((MAX_GENISLIK, MAX_YUKSEKLIK))
         self.tk_resim = ImageTk.PhotoImage(im)   # referansı sakla!
@@ -84,7 +83,6 @@ class Uygulama:
         self.durum.config(text="Filtre uygulandı. (Sıfırla ile orijinale dönebilirsiniz.)")
 
     def kaydir(self, deger) -> None:
-        """Kaydırıcı: tabana parlaklık ekle, birikmez."""
         if self.taban is None:
             return
         self.dizi = F.parlaklik(self.taban, int(float(deger)))
